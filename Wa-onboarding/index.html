@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WhatsApp Catalogue Setup — Client Onboarding</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #25D366;
+    --green-dark: #128C7E;
+    --green-light: #DCF8C6;
+    --black: #0a0a0a;
+    --grey: #1a1a1a;
+    --mid: #2e2e2e;
+    --border: #333;
+    --text: #e8e8e8;
+    --muted: #888;
+    --accent: #25D366;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    padding: 0 0 80px;
+    overflow-x: hidden;
+  }
+
+  /* Header */
+  .header {
+    background: var(--grey);
+    border-bottom: 1px solid var(--border);
+    padding: 28px 32px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+  }
+
+  .wa-icon {
+    width: 42px; height: 42px;
+    background: var(--green);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+
+  .header-text h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+    color: #fff;
+  }
+
+  .header-text p {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .step-tracker {
+    margin-left: auto;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .step-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: all 0.3s ease;
+  }
+
+  .step-dot.active { background: var(--green); transform: scale(1.3); }
+  .step-dot.done { background: var(--green-dark); }
+
+  /* Progress bar */
+  .progress-bar {
+    height: 3px;
+    background: var(--border);
+    position: relative;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--green-dark), var(--green));
+    transition: width 0.5s ease;
+    width: 0%;
+  }
+
+  /* Main */
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 40px 24px 0;
+  }
+
+  /* Section */
+  .section {
+    display: none;
+    animation: fadeUp 0.4s ease forwards;
+  }
+
+  .section.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 8px;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+
+  .section-desc {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 32px;
+    line-height: 1.6;
+  }
+
+  /* Card */
+  .card {
+    background: var(--grey);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Form elements */
+  .field {
+    margin-bottom: 20px;
+  }
+
+  .field:last-child { margin-bottom: 0; }
+
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: #ccc;
+    margin-bottom: 8px;
+  }
+
+  label span {
+    color: var(--green);
+    margin-left: 2px;
+  }
+
+  input, textarea, select {
+    width: 100%;
+    background: var(--mid);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -webkit-appearance: none;
+  }
+
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px rgba(37, 211, 102, 0.1);
+  }
+
+  input::placeholder, textarea::placeholder {
+    color: #555;
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 90px;
+    line-height: 1.6;
+  }
+
+  select option { background: var(--grey); }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  /* Checkbox group */
+  .check-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .check-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--mid);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 13px;
+    color: #aaa;
+  }
+
+  .check-item:hover { border-color: var(--green); color: #fff; }
+  .check-item input[type=checkbox] { display: none; }
+
+  .check-item.checked {
+    background: rgba(37, 211, 102, 0.08);
+    border-color: var(--green);
+    color: var(--green);
+  }
+
+  .checkmark {
+    width: 18px; height: 18px;
+    border: 1.5px solid var(--border);
+    border-radius: 5px;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    transition: all 0.2s;
+  }
+
+  .check-item.checked .checkmark {
+    background: var(--green);
+    border-color: var(--green);
+    color: #000;
+  }
+
+  /* Package selector */
+  .package-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .package-card {
+    background: var(--mid);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+  }
+
+  .package-card:hover { border-color: var(--green); }
+
+  .package-card.selected {
+    border-color: var(--green);
+    background: rgba(37, 211, 102, 0.06);
+  }
+
+  .package-card input { display: none; }
+
+  .pkg-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  .pkg-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    color: #fff;
+  }
+
+  .pkg-price {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 16px;
+    color: var(--green);
+  }
+
+  .pkg-desc {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 6px;
+    line-height: 1.5;
+  }
+
+  .pkg-badge {
+    position: absolute;
+    top: -1px; right: 14px;
+    background: var(--green);
+    color: #000;
+    font-size: 10px;
+    font-weight: 700;
+    font-family: 'Syne', sans-serif;
+    padding: 3px 10px;
+    border-radius: 0 0 8px 8px;
+    letter-spacing: 0.5px;
+  }
+
+  /* Navigation */
+  .nav {
+    display: flex;
+    gap: 12px;
+    margin-top: 32px;
+  }
+
+  .btn {
+    flex: 1;
+    padding: 15px 24px;
+    border-radius: 12px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+
+  .btn-primary {
+    background: var(--green);
+    color: #000;
+  }
+
+  .btn-primary:hover {
+    background: #1db954;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(37, 211, 102, 0.3);
+  }
+
+  .btn-secondary {
+    background: var(--mid);
+    color: var(--text);
+    border: 1px solid var(--border);
+    flex: 0 0 auto;
+    padding: 15px 20px;
+  }
+
+  .btn-secondary:hover { border-color: var(--green); color: var(--green); }
+
+  /* Product row */
+  .product-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 10px;
+    margin-bottom: 10px;
+    align-items: start;
+  }
+
+  .remove-btn {
+    background: #2a1515;
+    border: 1px solid #5a2020;
+    color: #e05555;
+    border-radius: 8px;
+    width: 40px; height: 44px;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    margin-top: 28px;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+
+  .remove-btn:hover { background: #3a1515; }
+
+  .add-btn {
+    background: transparent;
+    border: 1.5px dashed var(--border);
+    color: var(--green);
+    border-radius: 10px;
+    padding: 12px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    width: 100%;
+    margin-top: 4px;
+    transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+
+  .add-btn:hover { border-color: var(--green); background: rgba(37,211,102,0.05); }
+
+  /* Success */
+  .success-screen {
+    display: none;
+    text-align: center;
+    padding: 60px 24px;
+    animation: fadeUp 0.5s ease forwards;
+  }
+
+  .success-screen.show { display: block; }
+
+  .success-icon {
+    width: 80px; height: 80px;
+    background: var(--green);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px;
+    margin: 0 auto 24px;
+    animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.2s both;
+  }
+
+  @keyframes popIn {
+    from { transform: scale(0); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .success-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 32px;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 12px;
+  }
+
+  .success-sub {
+    font-size: 15px;
+    color: var(--muted);
+    margin-bottom: 32px;
+    line-height: 1.6;
+  }
+
+  .summary-box {
+    background: var(--grey);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    text-align: left;
+  }
+
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+
+  .summary-row:last-child { border-bottom: none; }
+  .summary-row .key { color: var(--muted); }
+  .summary-row .val { color: #fff; font-weight: 500; }
+
+  /* Info tip */
+  .tip {
+    background: rgba(37, 211, 102, 0.07);
+    border: 1px solid rgba(37, 211, 102, 0.2);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 12px;
+    color: #7ed4a0;
+    margin-bottom: 20px;
+    line-height: 1.6;
+    display: flex;
+    gap: 8px;
+  }
+
+  @media (max-width: 480px) {
+    .two-col { grid-template-columns: 1fr; }
+    .check-group { grid-template-columns: 1fr; }
+    .section-title { font-size: 22px; }
+    .product-row { grid-template-columns: 1fr 1fr; }
+    .product-row .field:last-of-type { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="wa-icon">💬</div>
+  <div class="header-text">
+    <h1>WhatsApp Catalogue Setup</h1>
+    <p>Client Onboarding Form</p>
+  </div>
+  <div class="step-tracker">
+    <div class="step-dot active" id="dot-1"></div>
+    <div class="step-dot" id="dot-2"></div>
+    <div class="step-dot" id="dot-3"></div>
+    <div class="step-dot" id="dot-4"></div>
+  </div>
+</div>
+
+<div class="progress-bar">
+  <div class="progress-fill" id="progressFill"></div>
+</div>
+
+<div class="container">
+
+  <!-- SECTION 1: Business Info -->
+  <div class="section active" id="section-1">
+    <div class="section-label">Step 1 of 4</div>
+    <div class="section-title">Business Details</div>
+    <div class="section-desc">Tell us about your business so we can set up your WhatsApp profile correctly.</div>
+
+    <div class="card">
+      <div class="card-title">Basic Info</div>
+      <div class="field">
+        <label>Business Name <span>*</span></label>
+        <input type="text" id="bizName" placeholder="e.g. Adaeze Fashion House">
+      </div>
+      <div class="two-col">
+        <div class="field">
+          <label>Owner's Name <span>*</span></label>
+          <input type="text" id="ownerName" placeholder="e.g. Adaeze Okafor">
+        </div>
+        <div class="field">
+          <label>WhatsApp Number <span>*</span></label>
+          <input type="tel" id="waNumber" placeholder="e.g. 08012345678">
+        </div>
+      </div>
+      <div class="field">
+        <label>Business Location <span>*</span></label>
+        <input type="text" id="location" placeholder="e.g. Yaba, Lagos">
+      </div>
+      <div class="field">
+        <label>Business Category <span>*</span></label>
+        <select id="bizCategory">
+          <option value="">— Select category —</option>
+          <option>Fashion / Boutique</option>
+          <option>Food & Restaurant</option>
+          <option>Electronics & Phones</option>
+          <option>Hair & Beauty</option>
+          <option>Skincare & Cosmetics</option>
+          <option>Supermarket / Provision</option>
+          <option>Furniture & Home</option>
+          <option>Other</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Business Description</div>
+      <div class="field">
+        <label>What does your business do? <span>*</span></label>
+        <textarea id="bizDesc" placeholder="e.g. We sell quality women's clothing — dresses, ankara outfits, and accessories. We deliver across Lagos same day."></textarea>
+      </div>
+      <div class="field">
+        <label>Business Hours</label>
+        <input type="text" id="bizHours" placeholder="e.g. Mon–Sat, 9am – 7pm">
+      </div>
+    </div>
+
+    <div class="nav">
+      <button class="btn btn-primary" onclick="nextSection(1)">Continue →</button>
+    </div>
+  </div>
+
+  <!-- SECTION 2: Products -->
+  <div class="section" id="section-2">
+    <div class="section-label">Step 2 of 4</div>
+    <div class="section-title">Your Products</div>
+    <div class="section-desc">List your top products. We'll build your catalogue from this.</div>
+
+    <div class="tip">
+      💡 Add your 5–10 best-selling products. You can always add more later.
+    </div>
+
+    <div class="card">
+      <div class="card-title">Product List</div>
+      <div id="productList"></div>
+      <button class="add-btn" onclick="addProduct()">+ Add Product</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Delivery & Payment</div>
+      <div class="field">
+        <label>Do you offer delivery?</label>
+        <select id="delivery">
+          <option>Yes — within my city</option>
+          <option>Yes — nationwide</option>
+          <option>No — pickup only</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Accepted Payment Methods</label>
+        <div class="check-group" id="paymentMethods">
+          <label class="check-item" onclick="toggleCheck(this)">
+            <input type="checkbox" value="Bank Transfer">
+            <div class="checkmark">✓</div> Bank Transfer
+          </label>
+          <label class="check-item" onclick="toggleCheck(this)">
+            <input type="checkbox" value="Paystack">
+            <div class="checkmark">✓</div> Paystack Link
+          </label>
+          <label class="check-item" onclick="toggleCheck(this)">
+            <input type="checkbox" value="POS">
+            <div class="checkmark">✓</div> POS on Pickup
+          </label>
+          <label class="check-item" onclick="toggleCheck(this)">
+            <input type="checkbox" value="Cash">
+            <div class="checkmark">✓</div> Cash
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav">
+      <button class="btn btn-secondary" onclick="prevSection(2)">←</button>
+      <button class="btn btn-primary" onclick="nextSection(2)">Continue →</button>
+    </div>
+  </div>
+
+  <!-- SECTION 3: Automation Setup -->
+  <div class="section" id="section-3">
+    <div class="section-label">Step 3 of 4</div>
+    <div class="section-title">Automation Setup</div>
+    <div class="section-desc">This tells us what to automate so you stop answering the same questions manually.</div>
+
+    <div class="card">
+      <div class="card-title">Common Customer Questions</div>
+      <div class="tip">💡 These will be answered automatically by your WhatsApp bot.</div>
+      <div class="check-group" id="faqs">
+        <label class="check-item" onclick="toggleCheck(this)">
+          <input type="checkbox" value="prices"><div class="checkmark">✓</div> Prices
+        </label>
+        <label class="check-item" onclick="toggleCheck(this)">
+          <input type="checkbox" value="availability"><div class="checkmark">✓</div> Availability
+        </label>
+        <label class="check-item" onclick="toggleCheck(this)">
+          <input type="checkbox" value="delivery_time"><div class="checkmark">✓</div> Delivery Time
+        </label>
+        <label class="check-item" onclick="toggleCheck(this)">
+          <input type="checkbox" value="location"><div class="checkmark">✓</div> Location/Address
+        </label>
+        <label class="check-item" onclick="toggleCheck(this)">
+          <input type="checkbox" value="payment"><div class="checkmark">✓</div> Payment Details
+        </label>
+        <label class="check-item" onclick="toggleCheck(this)">
+          <input type="checkbox" value="custom_orders"><div class="checkmark">✓</div> Custom Orders
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Greeting Message</div>
+      <div class="field">
+        <label>What should the bot say when a new customer messages you?</label>
+        <textarea id="greeting" placeholder="e.g. Hello! 👋 Welcome to Adaeze Fashion House. We sell quality women's clothing in Lagos. How can I help you today?"></textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Away Message</div>
+      <div class="field">
+        <label>What should customers see when you're offline?</label>
+        <textarea id="awayMsg" placeholder="e.g. Hi! We're currently closed but will reply first thing tomorrow. Our hours are Mon–Sat, 9am–7pm. You can browse our catalogue below 👇"></textarea>
+      </div>
+    </div>
+
+    <div class="nav">
+      <button class="btn btn-secondary" onclick="prevSection(3)">←</button>
+      <button class="btn btn-primary" onclick="nextSection(3)">Continue →</button>
+    </div>
+  </div>
+
+  <!-- SECTION 4: Package -->
+  <div class="section" id="section-4">
+    <div class="section-label">Step 4 of 4</div>
+    <div class="section-title">Choose Your Package</div>
+    <div class="section-desc">Select the plan that fits your business right now.</div>
+
+    <div class="package-grid">
+      <label class="package-card" onclick="selectPackage(this, 'Starter')">
+        <input type="radio" name="package" value="Starter">
+        <div class="pkg-top">
+          <div class="pkg-name">Starter</div>
+          <div class="pkg-price">₦50,000</div>
+        </div>
+        <div class="pkg-desc">WhatsApp Business setup + product catalogue (up to 20 items) + auto-reply for greetings & FAQs</div>
+      </label>
+
+      <label class="package-card" onclick="selectPackage(this, 'Growth')">
+        <div class="pkg-badge">POPULAR</div>
+        <input type="radio" name="package" value="Growth">
+        <div class="pkg-top">
+          <div class="pkg-name">Growth</div>
+          <div class="pkg-price">₦100,000</div>
+        </div>
+        <div class="pkg-desc">Everything in Starter + AI chatbot + order collection + Paystack payment link integration</div>
+      </label>
+
+      <label class="package-card" onclick="selectPackage(this, 'Pro')">
+        <input type="radio" name="package" value="Pro">
+        <div class="pkg-top">
+          <div class="pkg-name">Pro</div>
+          <div class="pkg-price">₦150,000 + ₦20k/mo</div>
+        </div>
+        <div class="pkg-desc">Everything in Growth + broadcast promos + weekly content messages + monthly report</div>
+      </label>
+    </div>
+
+    <div class="card" style="margin-top:20px;">
+      <div class="card-title">Additional Notes</div>
+      <div class="field">
+        <label>Anything else we should know?</label>
+        <textarea id="notes" placeholder="e.g. We have a logo and brand colors already. We also want a catalogue link we can share on Instagram."></textarea>
+      </div>
+      <div class="field">
+        <label>How did you hear about us?</label>
+        <select id="referral">
+          <option value="">— Select —</option>
+          <option>Phone call</option>
+          <option>Referral from friend</option>
+          <option>Instagram</option>
+          <option>Facebook</option>
+          <option>WhatsApp</option>
+          <option>Other</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="nav">
+      <button class="btn btn-secondary" onclick="prevSection(4)">←</button>
+      <button class="btn btn-primary" onclick="submitForm()">Submit & Finish ✓</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- Success Screen -->
+<div class="success-screen" id="successScreen">
+  <div class="success-icon">✓</div>
+  <div class="success-title">You're all set!</div>
+  <div class="success-sub">We've received your details.<br>We'll reach out on WhatsApp within 24 hours to get started.</div>
+
+  <div class="summary-box" id="summaryBox"></div>
+</div>
+
+<script>
+  let currentSection = 1;
+  let productCount = 0;
+  let selectedPackage = '';
+
+  // Init first product
+  addProduct();
+
+  function updateProgress(step) {
+    const pct = ((step - 1) / 3) * 100;
+    document.getElementById('progressFill').style.width = pct + '%';
+    for (let i = 1; i <= 4; i++) {
+      const dot = document.getElementById('dot-' + i);
+      dot.className = 'step-dot';
+      if (i < step) dot.classList.add('done');
+      if (i === step) dot.classList.add('active');
+    }
+  }
+
+  function nextSection(from) {
+    if (!validateSection(from)) return;
+    document.getElementById('section-' + from).classList.remove('active');
+    currentSection = from + 1;
+    document.getElementById('section-' + currentSection).classList.add('active');
+    updateProgress(currentSection);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function prevSection(from) {
+    document.getElementById('section-' + from).classList.remove('active');
+    currentSection = from - 1;
+    document.getElementById('section-' + currentSection).classList.add('active');
+    updateProgress(currentSection);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function validateSection(section) {
+    if (section === 1) {
+      if (!v('bizName') || !v('ownerName') || !v('waNumber') || !v('location') || !v('bizCategory') || !v('bizDesc')) {
+        alert('Please fill in all required fields marked with *');
+        return false;
+      }
+    }
+    if (section === 4) {
+      if (!selectedPackage) {
+        alert('Please select a package to continue.');
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function v(id) {
+    return document.getElementById(id)?.value?.trim();
+  }
+
+  function addProduct() {
+    productCount++;
+    const id = productCount;
+    const div = document.createElement('div');
+    div.className = 'product-row';
+    div.id = 'product-' + id;
+    div.innerHTML = `
+      <div class="field">
+        ${id === 1 ? '<label>Product Name</label>' : ''}
+        <input type="text" placeholder="e.g. Ankara Gown" id="pname-${id}">
+      </div>
+      <div class="field">
+        ${id === 1 ? '<label>Price (₦)</label>' : ''}
+        <input type="text" placeholder="e.g. 15,000" id="pprice-${id}">
+      </div>
+      <button class="remove-btn" onclick="removeProduct(${id})" title="Remove">×</button>
+    `;
+    document.getElementById('productList').appendChild(div);
+  }
+
+  function removeProduct(id) {
+    const el = document.getElementById('product-' + id);
+    if (el) el.remove();
+  }
+
+  function toggleCheck(el) {
+    el.classList.toggle('checked');
+  }
+
+  function selectPackage(el, name) {
+    document.querySelectorAll('.package-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedPackage = name;
+  }
+
+  async function submitForm() {
+    if (!selectedPackage) {
+      alert('Please select a package.');
+      return;
+    }
+
+    // Collect products
+    const products = [];
+    for (let i = 1; i <= productCount; i++) {
+      const pn = document.getElementById('pname-' + i);
+      const pp = document.getElementById('pprice-' + i);
+      if (pn && pn.value.trim()) {
+        products.push(pn.value.trim() + (pp?.value ? ' — ₦' + pp.value : ''));
+      }
+    }
+
+    // Collect checkboxes
+    const paymentChecked = [...document.querySelectorAll('#paymentMethods .check-item.checked')]
+      .map(el => el.querySelector('input').value).join(', ');
+    const faqChecked = [...document.querySelectorAll('#faqs .check-item.checked')]
+      .map(el => el.querySelector('input').value).join(', ');
+
+    // Submit to Web3Forms (free, unlimited)
+    const payload = {
+      access_key: 'd9c47b9f-a1f5-4ee0-bd85-e3b4358708b9', // Replace with your key from web3forms.com
+      subject: 'New WhatsApp Catalogue Client: ' + (v('bizName') || 'Unknown'),
+      from_name: 'WhatsApp Catalogue Onboarding Form',
+      'Business Name':        v('bizName') || '',
+      'Owner Name':           v('ownerName') || '',
+      'WhatsApp Number':      v('waNumber') || '',
+      'Location':             v('location') || '',
+      'Category':             v('bizCategory') || '',
+      'Business Hours':       v('bizHours') || '',
+      'Business Description': v('bizDesc') || '',
+      'Products':             products.join(', '),
+      'Delivery':             v('delivery') || '',
+      'Payment Methods':      paymentChecked,
+      'FAQ Topics':           faqChecked,
+      'Greeting Message':     v('greeting') || '',
+      'Away Message':         v('awayMsg') || '',
+      'Package Selected':     selectedPackage,
+      'Referral':             v('referral') || '',
+      'Notes':                v('notes') || '',
+    };
+
+    try {
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!data.success) console.warn('Web3Forms error:', data);
+    } catch(e) {
+      console.warn('Submission error:', e);
+    }
+
+    // Show summary
+    const summary = [
+      { key: 'Business', val: v('bizName') || '—' },
+      { key: 'Owner', val: v('ownerName') || '—' },
+      { key: 'WhatsApp', val: v('waNumber') || '—' },
+      { key: 'Location', val: v('location') || '—' },
+      { key: 'Category', val: v('bizCategory') || '—' },
+      { key: 'Products', val: products.length + ' listed' },
+      { key: 'Package', val: selectedPackage },
+    ];
+
+    document.getElementById('summaryBox').innerHTML = summary.map(r =>
+      `<div class="summary-row"><span class="key">${r.key}</span><span class="val">${r.val}</span></div>`
+    ).join('');
+
+    document.getElementById('section-4').classList.remove('active');
+    document.getElementById('progressFill').style.width = '100%';
+    for (let i = 1; i <= 4; i++) document.getElementById('dot-' + i).className = 'step-dot done';
+
+    document.getElementById('successScreen').classList.add('show');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
